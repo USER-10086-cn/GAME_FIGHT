@@ -1,0 +1,115 @@
+[gd_scene format=3 uid="uid://bnxbvi8rf2gmg"]
+
+[ext_resource type="Texture2D" uid="uid://c0fog04rlkryt" path="res://AssetBundle/Sprites/ForestBackground.png" id="1_iukft"]
+[ext_resource type="Script" uid="uid://b4rqtw86d7fl" path="res://Scripts/gameManager/game.gd" id="1_kldst"]
+[ext_resource type="PackedScene" uid="uid://d1os6mj3sfvt" path="res://Scenes/player.tscn" id="2_gl6un"]
+[ext_resource type="PackedScene" uid="uid://b0oatfd03n0ex" path="res://Scenes/Slime.tscn" id="3_j5yw3"]
+[ext_resource type="FontFile" uid="uid://drlssse8ycn5k" path="res://AssetBundle/Uranus_Pixel_11Px.ttf" id="5_b2bpf"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_gl6un"]
+distance = -1.7430573
+
+[node name="Node2D" type="Node2D" unique_id=602423329 node_paths=PackedStringArray("spawn_timer", "score_label", "game_over_label")]
+y_sort_enabled = true
+script = ExtResource("1_kldst")
+slime_scene = ExtResource("3_j5yw3")
+spawn_timer = NodePath("Timer")
+score_label = NodePath("CanvasLayer/Label")
+game_over_label = NodePath("CanvasLayer/Label2")
+
+[node name="bg1" type="Sprite2D" parent="." unique_id=911459648]
+position = Vector2(-120, 0)
+texture = ExtResource("1_iukft")
+metadata/_edit_lock_ = true
+
+[node name="bg2" type="Sprite2D" parent="." unique_id=1589494160]
+position = Vector2(120, 0)
+texture = ExtResource("1_iukft")
+metadata/_edit_lock_ = true
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=346939189]
+zoom = Vector2(2.385, 2.385)
+metadata/_edit_lock_ = true
+
+[node name="player" parent="." unique_id=1496081152 instance=ExtResource("2_gl6un")]
+position = Vector2(-225, 76)
+
+[node name="wall" type="Node2D" parent="." unique_id=1965950255]
+metadata/_edit_lock_ = true
+
+[node name="StaticBody2D" type="StaticBody2D" parent="wall" unique_id=2144939850]
+position = Vector2(-2, 4)
+rotation = 0.00025336817
+scale = Vector2(0.99999994, 0.99999994)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D" unique_id=1992710368]
+position = Vector2(-5, 134)
+shape = SubResource("WorldBoundaryShape2D_gl6un")
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="wall" unique_id=969211438]
+position = Vector2(0, 2)
+rotation = 1.5387986
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D2" unique_id=1997132878]
+position = Vector2(-5.7111673, 240.94061)
+shape = SubResource("WorldBoundaryShape2D_gl6un")
+
+[node name="StaticBody2D3" type="StaticBody2D" parent="wall" unique_id=934885016]
+position = Vector2(-10.000001, 174.00002)
+rotation = 3.1401424
+scale = Vector2(0.99999994, 0.99999994)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D3" unique_id=737566471]
+position = Vector2(-5, 134)
+shape = SubResource("WorldBoundaryShape2D_gl6un")
+
+[node name="StaticBody2D4" type="StaticBody2D" parent="wall" unique_id=173914256]
+position = Vector2(105, -1)
+rotation = -1.5871872
+scale = Vector2(0.99999994, 0.99999994)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D4" unique_id=1157519062]
+position = Vector2(-5, 134)
+shape = SubResource("WorldBoundaryShape2D_gl6un")
+
+[node name="Area2D" parent="." unique_id=977716772 instance=ExtResource("3_j5yw3")]
+position = Vector2(223, 73)
+slime_speed = -50.0
+
+[node name="Timer" type="Timer" parent="." unique_id=121874350]
+wait_time = 2.967
+autostart = true
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2049282234]
+
+[node name="Label" type="Label" parent="CanvasLayer" unique_id=1264005577]
+offset_left = 56.0
+offset_top = 44.0
+offset_right = 113.0
+offset_bottom = 67.0
+theme_override_fonts/font = ExtResource("5_b2bpf")
+theme_override_font_sizes/font_size = 26
+text = "score:0"
+
+[node name="Label2" type="Label" parent="CanvasLayer" unique_id=93033169]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.96676844, 0.24604279, 0.24603328, 1)
+theme_override_colors/font_outline_color = Color(0, 0.07058824, 0.09411765, 1)
+theme_override_constants/line_spacing = 5
+theme_override_constants/outline_size = 57
+theme_override_fonts/font = ExtResource("5_b2bpf")
+theme_override_font_sizes/font_size = 160
+text = "Lose"
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_slime"]
