@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://c4qpm7vcni7gx" path="res://AssetBundle/test2.jpg" id="4_7lihs"]
 [ext_resource type="FontFile" uid="uid://drlssse8ycn5k" path="res://AssetBundle/Uranus_Pixel_11Px.ttf" id="5_b2bpf"]
 [ext_resource type="Script" uid="uid://chngw4upe80pa" path="res://Scripts/camera.gd" id="5_fgofq"]
+[ext_resource type="Script" path="res://Scripts/ui/health_display.gd" id="6_health"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_7lihs"]
 distance = 24.48312
@@ -39,7 +40,7 @@ properties/0/path = NodePath(".:score")
 properties/0/spawn = true
 properties/0/replication_mode = 1
 
-[node name="Node2D" type="Node2D" unique_id=602423329 node_paths=PackedStringArray("spawn_timer", "score_label", "game_over_label", "player_container", "enemy_container", "projectile_container")]
+[node name="Node2D" type="Node2D" unique_id=602423329 node_paths=PackedStringArray("spawn_timer", "score_label", "game_over_label", "player_container", "enemy_container", "projectile_container", "health_display")]
 y_sort_enabled = true
 script = ExtResource("1_kldst")
 slime_scene = ExtResource("3_j5yw3")
@@ -49,6 +50,7 @@ game_over_label = NodePath("CanvasLayer/Label2")
 player_container = NodePath("Players")
 enemy_container = NodePath("Enemies")
 projectile_container = NodePath("Projectiles")
+health_display = NodePath("CanvasLayer/HealthDisplay")
 
 [node name="bg1" type="Sprite2D" parent="." unique_id=911459648]
 z_index = -1
@@ -76,10 +78,6 @@ script = ExtResource("5_fgofq")
 [node name="Enemies" type="Node2D" parent="." y_sort_enabled = true]
 
 [node name="Projectiles" type="Node2D" parent="."]
-
-[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
-spawn_path = NodePath("../Players")
-_spawnable_scenes = PackedStringArray("res://Scenes/player.tscn")
 
 [node name="EnemySpawner" type="MultiplayerSpawner" parent="."]
 spawn_path = NodePath("../Enemies")
@@ -168,6 +166,15 @@ root_path = NodePath("..")
 replication_config = SubResource("SceneReplicationConfig_game")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2049282234]
+
+[node name="HealthDisplay" type="HBoxContainer" parent="CanvasLayer"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 260.0
+offset_bottom = 48.0
+theme_override_fonts/font = ExtResource("5_b2bpf")
+theme_override_font_sizes/font_size = 22
+script = ExtResource("6_health")
 
 [node name="Label" type="Label" parent="CanvasLayer" unique_id=1264005577]
 offset_left = 56.0

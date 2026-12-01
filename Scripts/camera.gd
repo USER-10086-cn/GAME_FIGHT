@@ -20,21 +20,22 @@ func set_follow_target(new_target: Node2D) -> void:
 	if target != null:
 		global_position = target.global_position
 		enabled = true
+		make_current()
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if target == null or not is_instance_valid(target):
 		return
 
-	var offset := target.global_position - global_position
+	var target_offset := target.global_position - global_position
 	var half_zone := dead_zone_size * 0.5
 	var camera_shift := Vector2.ZERO
 
-	if absf(offset.x) > half_zone.x:
-		camera_shift.x = offset.x - signf(offset.x) * half_zone.x
-	if absf(offset.y) > half_zone.y:
-		camera_shift.y = offset.y - signf(offset.y) * half_zone.y
+	if absf(target_offset.x) > half_zone.x:
+		camera_shift.x = target_offset.x - signf(target_offset.x) * half_zone.x
+	if absf(target_offset.y) > half_zone.y:
+		camera_shift.y = target_offset.y - signf(target_offset.y) * half_zone.y
 
 	if camera_shift != Vector2.ZERO:
-		var weight := 1.0 - exp(-follow_speed * delta)
+		var weight := 1.0 - exp(-follow_speed * _delta)
 		global_position += camera_shift * weight

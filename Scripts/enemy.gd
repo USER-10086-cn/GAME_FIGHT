@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if is_multiplayer_authority() and body is CharacterBody2D and not is_die:
-		body.game_over.rpc()
+		body.call("apply_damage", 1)
 
 @export var animator : AnimatedSprite2D
 func _on_area_entered(area: Area2D) -> void:

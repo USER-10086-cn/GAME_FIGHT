@@ -10,9 +10,19 @@ size = Vector2(9, 4)
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
+properties/1/path = NodePath(".:direction")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:owner_peer_id")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath(".:rotation")
+properties/3/spawn = true
 
 [node name="Area2D" type="Area2D" unique_id=270122931 groups=["bullet"]]
 script = ExtResource("1_14k46")
+collision_layer = 0
+collision_mask = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=782017121]
 texture = ExtResource("1_vlxeq")
@@ -24,3 +34,5 @@ shape = SubResource("RectangleShape2D_14k46")
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
 root_path = NodePath("..")
 replication_config = SubResource("SceneReplicationConfig_bullet")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

@@ -6,24 +6,41 @@ extends CharacterBody2D
 @export var jump_velocity: float = -350.0
 @export_range(0.0, 1.0, 0.05) var jump_hold_gravity_scale: float = 0.35
 @export var max_jump_hold_time: float = 0.2
+@export var max_health: int = 6
+@export var respawn_delay: float = 1.0
 @export var animator : AnimatedSprite2D
+@export var bullet_audio : AudioStreamPlayer
+var current_health: int = 6
 var is_game_over : bool = false
 var jump_hold_time: float = 0.0
-@export var bullet_audio : AudioStreamPlayer
 var _last_animation: StringName = &""
 var _last_facing_left := false
+var _fire_cooldown := 0.0
+var spawn_position := Vector2.ZERO
+var _is_local_player := false
 
 
 func _enter_tree() -> void:
 	if name.is_valid_int():
-		set_multiplayer_authority(name.to_int(), true)
+		configure_peer_authority(name.to_int())
 
 
 func _ready() -> void:
-	if is_multiplayer_authority():
+	current_health = max_health
+	if name.is_valid_int():
+		configure_peer_authority(name.to_int())
+	if _is_local_player:
 		_last_facing_left = animator.flip_h
 
-func _process(delta: float) -> void:
+
+func configure_peer_authority(owner_peer_id: int) -> void:
+	set_multiplayer_authority(owner_peer_id, true)
+	$HealthSynchronizer.set_multiplayer_authority(1, true)
+	_is_local_player = owner_peer_id == multiplayer.get_unique_id()
+	if _is_local_player:
+		spawn_position = global_position
+
+func _process(_delta: float) -> void:
 	if velocity.x == 0.0 or not is_on_floor() or is_game_over:
 		$AudioStreamPlayer3.stop()
 	elif not $AudioStreamPlayer3.playing:
@@ -32,7 +49,8 @@ func _process(delta: float) -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
-	if not is_multiplayer_authority() or is_game_over:
+	_fire_cooldown = maxf(_fire_cooldown - delta, 0.0)
+	if not _is_local_player or is_game_over:
 		return
 
 	var horizontal_direction := Input.get_axis("left", "right")
@@ -62,34 +80,76 @@ func _physics_process(delta: float) -> void:
 		_last_facing_left = facing_left
 
 	move_and_slide()
-	
-		
-	
-@rpc("any_peer", "call_local", "reliable")
-func game_over() -> void:
-	if not is_game_over:
-		
-		is_game_over=true
-		
-		$AudioStreamPlayer2.play()
-		
-		animator.play("over")
-		
-		get_tree().current_scene.show_game_over()
-		
-		await get_tree().create_timer(3).timeout
-		get_tree().reload_current_scene()
+	if not multiplayer.get_peers().is_empty():
+		sync_position.rpc(position)
+	if Input.is_action_just_pressed("fire"):
+		request_fire()
 
 
-func _on_fire() -> void:
-	if not is_multiplayer_authority() or velocity.x != 0.0 or is_game_over:
+func request_fire() -> void:
+	if not _is_local_player or is_game_over or _fire_cooldown > 0.0:
 		return
 
+	var aim_direction := get_aim_direction()
+	if aim_direction.is_zero_approx():
+		return
+	_fire_cooldown = 0.25
 	if multiplayer.is_server():
-		NetworkManager.fire_requested.emit(name.to_int(), -1.0 if animator.flip_h else 1.0)
+		NetworkManager.fire_requested.emit(name.to_int(), aim_direction)
 	else:
-		NetworkManager.request_fire.rpc_id(1, -1.0 if animator.flip_h else 1.0)
+		NetworkManager.request_fire.rpc_id(1, aim_direction)
 	bullet_audio.play()
+
+
+func get_aim_direction() -> Vector2:
+	var aim_vector := get_global_mouse_position() - global_position
+	return aim_vector.normalized() if not aim_vector.is_zero_approx() else Vector2.ZERO
+
+
+func apply_damage(amount: int) -> void:
+	if not multiplayer.is_server() or is_game_over or amount <= 0:
+		return
+	current_health = maxi(current_health - amount, 0)
+	if current_health == 0:
+		is_game_over = true
+		show_death.rpc()
+		_respawn_after_delay()
+
+
+func _respawn_after_delay() -> void:
+	await get_tree().create_timer(respawn_delay).timeout
+	if not is_inside_tree():
+		return
+	current_health = max_health
+	velocity = Vector2.ZERO
+	global_position = spawn_position
+	is_game_over = false
+	_reset_after_respawn.rpc(spawn_position, current_health)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func show_death() -> void:
+	if multiplayer.get_remote_sender_id() not in [0, 1]:
+		return
+	animator.play("over")
+	$AudioStreamPlayer2.play()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _reset_after_respawn(position_to_restore: Vector2, health_to_restore: int) -> void:
+	if multiplayer.get_remote_sender_id() not in [0, 1]:
+		return
+	global_position = position_to_restore
+	current_health = health_to_restore
+	velocity = Vector2.ZERO
+	is_game_over = false
+	animator.play("idle")
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func sync_position(remote_position: Vector2) -> void:
+	if not is_game_over and remote_position.is_finite():
+		position = remote_position
 
 
 @rpc("authority", "call_local", "reliable")

@@ -3,7 +3,7 @@ extends Node
 signal status_changed(message: String)
 signal peer_ready(peer_id: int)
 signal peer_left(peer_id: int)
-signal fire_requested(peer_id: int)
+signal fire_requested(peer_id: int, aim_direction: Vector2)
 
 const DEFAULT_PORT := 7000
 const MAX_CLIENTS := 1
@@ -104,13 +104,13 @@ func request_player_spawn() -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_fire(direction: float) -> void:
+func request_fire(aim_direction: Vector2) -> void:
 	if not is_host:
 		return
 
 	var peer_id := multiplayer.get_remote_sender_id()
 	if multiplayer.get_peers().has(peer_id):
-		fire_requested.emit(peer_id, direction)
+		fire_requested.emit(peer_id, aim_direction.normalized())
 
 
 func _reset_session() -> void:
