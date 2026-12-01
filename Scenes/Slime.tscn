@@ -125,6 +125,17 @@ animations = [{
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ki3du"]
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_slime"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("AnimatedSprite2D:animation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:frame")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Area2D" type="Area2D" unique_id=977716772 node_paths=PackedStringArray("animator")]
 script = ExtResource("1_p1xxi")
 animator = NodePath("AnimatedSprite2D")
@@ -143,6 +154,10 @@ shape = SubResource("CircleShape2D_ki3du")
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1442868573]
 stream = ExtResource("4_xsyo3")
 volume_db = 6.81
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+root_path = NodePath("..")
+replication_config = SubResource("SceneReplicationConfig_slime")
 
 [connection signal="area_entered" from="." to="." method="_on_area_entered"]
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

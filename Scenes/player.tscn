@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://ufqiqe6ir435" path="res://Scripts/player.gd" id="1_cvnsp"]
 [ext_resource type="Texture2D" uid="uid://c4blootmnv0ul" path="res://AssetBundle/Sprites/Foxy.png" id="1_v0iea"]
-[ext_resource type="PackedScene" uid="uid://c7lnsguic8lkj" path="res://Scenes/Bullet.tscn" id="2_6t5aa"]
 [ext_resource type="AudioStream" uid="uid://dbdn2uaplv82n" path="res://AssetBundle/Audio/Gun.mp3" id="4_vgqql"]
 [ext_resource type="AudioStream" uid="uid://baj02bf4gaapx" path="res://AssetBundle/Audio/GameOver.mp3" id="5_fkybt"]
 [ext_resource type="AudioStream" uid="uid://xvjw5pcpmhx3" path="res://AssetBundle/Audio/Running.mp3" id="6_x3wgy"]
@@ -141,11 +140,21 @@ animations = [{
 radius = 8.0
 height = 22.0
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_player"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("AnimatedSprite2D:animation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("AnimatedSprite2D:flip_h")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="player" type="CharacterBody2D" unique_id=1496081152 node_paths=PackedStringArray("animator", "bullet_audio")]
 script = ExtResource("1_cvnsp")
 move_speed = 100.0
 animator = NodePath("AnimatedSprite2D")
-bullet_scene = ExtResource("2_6t5aa")
 bullet_audio = NodePath("AudioStreamPlayer")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1246115074]
@@ -174,5 +183,9 @@ volume_db = 14.182
 [node name="AudioStreamPlayer3" type="AudioStreamPlayer" parent="." unique_id=2126623177]
 stream = ExtResource("6_x3wgy")
 volume_db = 24.0
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+root_path = NodePath("..")
+replication_config = SubResource("SceneReplicationConfig_player")
 
 [connection signal="timeout" from="Timer" to="." method="_on_fire"]

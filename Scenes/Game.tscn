@@ -1,41 +1,95 @@
 [gd_scene format=3 uid="uid://bnxbvi8rf2gmg"]
 
-[ext_resource type="Texture2D" uid="uid://c0fog04rlkryt" path="res://AssetBundle/Sprites/ForestBackground.png" id="1_iukft"]
 [ext_resource type="Script" uid="uid://b4rqtw86d7fl" path="res://Scripts/gameManager/game.gd" id="1_kldst"]
-[ext_resource type="PackedScene" uid="uid://d1os6mj3sfvt" path="res://Scenes/player.tscn" id="2_gl6un"]
+[ext_resource type="Texture2D" uid="uid://bh7ru0upi2m5m" path="res://AssetBundle/test1.png" id="3_7lihs"]
 [ext_resource type="PackedScene" uid="uid://b0oatfd03n0ex" path="res://Scenes/Slime.tscn" id="3_j5yw3"]
+[ext_resource type="Texture2D" uid="uid://c4qpm7vcni7gx" path="res://AssetBundle/test2.jpg" id="4_7lihs"]
 [ext_resource type="FontFile" uid="uid://drlssse8ycn5k" path="res://AssetBundle/Uranus_Pixel_11Px.ttf" id="5_b2bpf"]
+[ext_resource type="Script" uid="uid://chngw4upe80pa" path="res://Scripts/camera.gd" id="5_fgofq"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_7lihs"]
+distance = 24.48312
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_gl6un"]
-distance = -1.7430573
+distance = 0.0014648438
 
-[node name="Node2D" type="Node2D" unique_id=602423329 node_paths=PackedStringArray("spawn_timer", "score_label", "game_over_label")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_71axn"]
+size = Vector2(27, 26)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dahhg"]
+size = Vector2(112, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3so38"]
+size = Vector2(47, 21)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fgofq"]
+size = Vector2(117, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2irst"]
+size = Vector2(44, 15)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bf53h"]
+size = Vector2(6.5269527, 2.804634)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3cx6b"]
+size = Vector2(1.615881, 2.851181)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_game"]
+properties/0/path = NodePath(".:score")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
+[node name="Node2D" type="Node2D" unique_id=602423329 node_paths=PackedStringArray("spawn_timer", "score_label", "game_over_label", "player_container", "enemy_container", "projectile_container")]
 y_sort_enabled = true
 script = ExtResource("1_kldst")
 slime_scene = ExtResource("3_j5yw3")
 spawn_timer = NodePath("Timer")
 score_label = NodePath("CanvasLayer/Label")
 game_over_label = NodePath("CanvasLayer/Label2")
+player_container = NodePath("Players")
+enemy_container = NodePath("Enemies")
+projectile_container = NodePath("Projectiles")
 
 [node name="bg1" type="Sprite2D" parent="." unique_id=911459648]
-position = Vector2(-120, 0)
-texture = ExtResource("1_iukft")
-metadata/_edit_lock_ = true
+z_index = -1
+position = Vector2(-173, 2)
+scale = Vector2(0.23696522, 0.231875)
+texture = ExtResource("3_7lihs")
 
 [node name="bg2" type="Sprite2D" parent="." unique_id=1589494160]
-position = Vector2(120, 0)
-texture = ExtResource("1_iukft")
+z_index = -1
+position = Vector2(161, 2)
+scale = Vector2(0.24771342, 0.23333855)
+texture = ExtResource("4_7lihs")
 metadata/_edit_lock_ = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=346939189]
-zoom = Vector2(2.385, 2.385)
-metadata/_edit_lock_ = true
+zoom = Vector2(2.8, 2.8)
+limit_left = -349
+limit_top = -185
+limit_right = 323
+limit_bottom = 84
+script = ExtResource("5_fgofq")
 
-[node name="player" parent="." unique_id=1496081152 instance=ExtResource("2_gl6un")]
-position = Vector2(-225, 76)
+[node name="Players" type="Node2D" parent="." y_sort_enabled = true]
+
+[node name="Enemies" type="Node2D" parent="." y_sort_enabled = true]
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../Players")
+_spawnable_scenes = PackedStringArray("res://Scenes/player.tscn")
+
+[node name="EnemySpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../Enemies")
+_spawnable_scenes = PackedStringArray("res://Scenes/Slime.tscn")
+
+[node name="ProjectileSpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../Projectiles")
+_spawnable_scenes = PackedStringArray("res://Scenes/Bullet.tscn")
 
 [node name="wall" type="Node2D" parent="." unique_id=1965950255]
-metadata/_edit_lock_ = true
 
 [node name="StaticBody2D" type="StaticBody2D" parent="wall" unique_id=2144939850]
 position = Vector2(-2, 4)
@@ -43,15 +97,16 @@ rotation = 0.00025336817
 scale = Vector2(0.99999994, 0.99999994)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D" unique_id=1992710368]
-position = Vector2(-5, 134)
-shape = SubResource("WorldBoundaryShape2D_gl6un")
+position = Vector2(1.0202703, 79.99974)
+scale = Vector2(-0.83519, 1.1028312)
+shape = SubResource("WorldBoundaryShape2D_7lihs")
 
 [node name="StaticBody2D2" type="StaticBody2D" parent="wall" unique_id=969211438]
 position = Vector2(0, 2)
 rotation = 1.5387986
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D2" unique_id=1997132878]
-position = Vector2(-5.7111673, 240.94061)
+position = Vector2(-7.16736, 348.94934)
 shape = SubResource("WorldBoundaryShape2D_gl6un")
 
 [node name="StaticBody2D3" type="StaticBody2D" parent="wall" unique_id=934885016]
@@ -60,7 +115,7 @@ rotation = 3.1401424
 scale = Vector2(0.99999994, 0.99999994)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D3" unique_id=737566471]
-position = Vector2(-5, 134)
+position = Vector2(-9.517718, 356.9866)
 shape = SubResource("WorldBoundaryShape2D_gl6un")
 
 [node name="StaticBody2D4" type="StaticBody2D" parent="wall" unique_id=173914256]
@@ -69,16 +124,48 @@ rotation = -1.5871872
 scale = Vector2(0.99999994, 0.99999994)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D4" unique_id=1157519062]
-position = Vector2(-5, 134)
+position = Vector2(-4.5729094, 217.95435)
 shape = SubResource("WorldBoundaryShape2D_gl6un")
 
-[node name="Area2D" parent="." unique_id=977716772 instance=ExtResource("3_j5yw3")]
-position = Vector2(223, 73)
-slime_speed = -50.0
+[node name="StaticBody2D8" type="StaticBody2D" parent="wall" unique_id=1912556035]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="wall/StaticBody2D8" unique_id=989514609]
+position = Vector2(-247.5, -29)
+shape = SubResource("RectangleShape2D_71axn")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="wall/StaticBody2D8" unique_id=435074125]
+position = Vector2(116, 32)
+shape = SubResource("RectangleShape2D_dahhg")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="wall/StaticBody2D8" unique_id=234706263]
+position = Vector2(152.5, 0.5)
+shape = SubResource("RectangleShape2D_3so38")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="wall/StaticBody2D8" unique_id=1993872437]
+position = Vector2(0.5, -75)
+shape = SubResource("RectangleShape2D_fgofq")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="wall/StaticBody2D8" unique_id=2061741439]
+position = Vector2(-199, -11.5)
+shape = SubResource("RectangleShape2D_2irst")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="wall/StaticBody2D8" unique_id=1471654250]
+position = Vector2(-114.4398, 46.600773)
+scale = Vector2(16.98796, 5.420155)
+shape = SubResource("RectangleShape2D_bf53h")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="wall/StaticBody2D8" unique_id=393542281]
+position = Vector2(-191.86397, 23.98832)
+scale = Vector2(20.872795, -2.7976644)
+shape = SubResource("RectangleShape2D_3cx6b")
 
 [node name="Timer" type="Timer" parent="." unique_id=121874350]
 wait_time = 2.967
 autostart = true
+
+[node name="GameSynchronizer" type="MultiplayerSynchronizer" parent="."]
+root_path = NodePath("..")
+replication_config = SubResource("SceneReplicationConfig_game")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2049282234]
 

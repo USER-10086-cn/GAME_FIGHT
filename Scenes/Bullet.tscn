@@ -6,6 +6,11 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_14k46"]
 size = Vector2(9, 4)
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_bullet"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
 [node name="Area2D" type="Area2D" unique_id=270122931 groups=["bullet"]]
 script = ExtResource("1_14k46")
 
@@ -15,3 +20,7 @@ texture = ExtResource("1_vlxeq")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1569627525]
 position = Vector2(-0.5, 0)
 shape = SubResource("RectangleShape2D_14k46")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+root_path = NodePath("..")
+replication_config = SubResource("SceneReplicationConfig_bullet")
