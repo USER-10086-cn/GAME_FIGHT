@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://c4qpm7vcni7gx" path="res://AssetBundle/test2.jpg" id="4_7lihs"]
 [ext_resource type="FontFile" uid="uid://drlssse8ycn5k" path="res://AssetBundle/Uranus_Pixel_11Px.ttf" id="5_b2bpf"]
 [ext_resource type="Script" uid="uid://chngw4upe80pa" path="res://Scripts/camera.gd" id="5_fgofq"]
-[ext_resource type="Script" path="res://Scripts/ui/health_display.gd" id="6_health"]
+[ext_resource type="Script" uid="uid://bqsgbnxu6nodg" path="res://Scripts/ui/health_display.gd" id="6_health"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_7lihs"]
 distance = 24.48312
@@ -73,19 +73,20 @@ limit_right = 323
 limit_bottom = 84
 script = ExtResource("5_fgofq")
 
-[node name="Players" type="Node2D" parent="." y_sort_enabled = true]
+[node name="Players" type="Node2D" parent="." unique_id=515258679]
+rotation = 0.0064714784
 
-[node name="Enemies" type="Node2D" parent="." y_sort_enabled = true]
+[node name="Enemies" type="Node2D" parent="." unique_id=628510656]
 
-[node name="Projectiles" type="Node2D" parent="."]
+[node name="Projectiles" type="Node2D" parent="." unique_id=1589937647]
 
-[node name="EnemySpawner" type="MultiplayerSpawner" parent="."]
+[node name="EnemySpawner" type="MultiplayerSpawner" parent="." unique_id=518731489]
+_spawnable_scenes = PackedStringArray("uid://b0oatfd03n0ex")
 spawn_path = NodePath("../Enemies")
-_spawnable_scenes = PackedStringArray("res://Scenes/Slime.tscn")
 
-[node name="ProjectileSpawner" type="MultiplayerSpawner" parent="."]
+[node name="ProjectileSpawner" type="MultiplayerSpawner" parent="." unique_id=1947755545]
+_spawnable_scenes = PackedStringArray("uid://c7lnsguic8lkj")
 spawn_path = NodePath("../Projectiles")
-_spawnable_scenes = PackedStringArray("res://Scenes/Bullet.tscn")
 
 [node name="wall" type="Node2D" parent="." unique_id=1965950255]
 
@@ -161,19 +162,16 @@ shape = SubResource("RectangleShape2D_3cx6b")
 wait_time = 2.967
 autostart = true
 
-[node name="GameSynchronizer" type="MultiplayerSynchronizer" parent="."]
-root_path = NodePath("..")
+[node name="GameSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=851043781]
 replication_config = SubResource("SceneReplicationConfig_game")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2049282234]
 
-[node name="HealthDisplay" type="HBoxContainer" parent="CanvasLayer"]
+[node name="HealthDisplay" type="HBoxContainer" parent="CanvasLayer" unique_id=32804692]
 offset_left = 20.0
 offset_top = 16.0
 offset_right = 260.0
 offset_bottom = 48.0
-theme_override_fonts/font = ExtResource("5_b2bpf")
-theme_override_font_sizes/font_size = 22
 script = ExtResource("6_health")
 
 [node name="Label" type="Label" parent="CanvasLayer" unique_id=1264005577]

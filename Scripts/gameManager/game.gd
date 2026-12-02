@@ -1,6 +1,6 @@
 extends Node2D
 
-const PLAYER_SCENE := preload("res://Scenes/player.tscn")
+const PLAYER_SCENE := preload("res://Scenes/Hero.tscn")
 const BULLET_SCENE := preload("res://Scenes/Bullet.tscn")
 
 @export var slime_scene: PackedScene
@@ -24,6 +24,10 @@ func _ready() -> void:
 		NetworkManager.peer_ready.connect(_on_peer_ready)
 		NetworkManager.peer_left.connect(_on_peer_left)
 		NetworkManager.fire_requested.connect(_spawn_bullet_for_peer)
+		NetworkManager.melee_requested.connect(_resolve_melee_attack)
+		NetworkManager.dart_volley_requested.connect(_spawn_dart_volley)
+		NetworkManager.down_skill_requested.connect(_resolve_down_skill)
+		NetworkManager.stun_landed_requested.connect(_on_stun_landed)
 		_spawn_player(1)
 		for peer_id in multiplayer.get_peers():
 			_spawn_player(peer_id)
@@ -154,6 +158,89 @@ func _spawn_bullet_for_peer(peer_id: int, aim_direction: Vector2) -> void:
 	bullet.set("direction", aim_direction.normalized())
 	bullet.set("owner_peer_id", peer_id)
 	projectile_container.add_child(bullet)
+
+
+func _spawn_dart_volley(peer_id: int, aim_direction: Vector2) -> void:
+	var player := player_container.get_node_or_null(str(peer_id)) as CharacterBody2D
+	if player == null or bool(player.get("is_game_over")) or aim_direction.is_zero_approx():
+		return
+	for angle_degrees in [-15.0, 0.0, 15.0]:
+		var dart_direction := aim_direction.rotated(deg_to_rad(angle_degrees)).normalized()
+		_spawn_projectile(peer_id, player.global_position, dart_direction)
+
+
+func _spawn_projectile(owner_peer_id: int, origin: Vector2, direction: Vector2) -> void:
+	var bullet := BULLET_SCENE.instantiate() as Area2D
+	bullet.name = "Bullet_%d" % _next_bullet_id
+	_next_bullet_id += 1
+	bullet.set_multiplayer_authority(1, true)
+	bullet.global_position = origin + direction * 12.0
+	bullet.rotation = direction.angle()
+	bullet.set("direction", direction)
+	bullet.set("owner_peer_id", owner_peer_id)
+	projectile_container.add_child(bullet)
+
+
+func _resolve_down_skill(peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var attacker := player_container.get_node_or_null(str(peer_id)) as CharacterBody2D
+	if attacker == null or bool(attacker.get("is_game_over")):
+		return
+	const skill_radius := 64.0
+	var pogo_target: Area2D
+	for projectile in projectile_container.get_children():
+		if not projectile.is_in_group("attack_physical_ranged"):
+			continue
+		var distance: float = attacker.global_position.distance_to(projectile.global_position)
+		if distance > skill_radius:
+			continue
+		if projectile.global_position.y > attacker.global_position.y + 8.0:
+			if pogo_target == null or projectile.global_position.y < pogo_target.global_position.y:
+				pogo_target = projectile
+			continue
+		var random_angle := randf_range(-PI, PI)
+		projectile.set("direction", Vector2.from_angle(random_angle))
+		projectile.set("owner_peer_id", peer_id)
+		projectile.rotation = random_angle
+	if pogo_target != null:
+		pogo_target.queue_free()
+		attacker.call("receive_hit_knockback", Vector2(0.0, -420.0), false)
+	for target in player_container.get_children():
+		if target == attacker or bool(target.get("is_game_over")):
+			continue
+		if attacker.global_position.distance_to(target.global_position) <= skill_radius:
+			var knockback_direction := signf(target.global_position.x - attacker.global_position.x)
+			if is_zero_approx(knockback_direction):
+				knockback_direction = 1.0
+			target.call("receive_hit_knockback", Vector2(knockback_direction * 260.0, -120.0), true)
+
+
+func _on_stun_landed(peer_id: int) -> void:
+	var player := player_container.get_node_or_null(str(peer_id))
+	if player != null and bool(player.get("movement_locked")):
+		player.call("release_movement_lock")
+
+
+func _resolve_melee_attack(peer_id: int, aim_direction: Vector2) -> void:
+	if not multiplayer.is_server() or aim_direction.is_zero_approx():
+		return
+	var attacker := player_container.get_node_or_null(str(peer_id))
+	if attacker == null or bool(attacker.get("is_game_over")):
+		return
+	var hitbox := attacker.get_node_or_null("MeleeHitbox/CollisionShape2D") as CollisionShape2D
+	var attack_shape := hitbox.shape as CircleShape2D if hitbox != null else null
+	var range_visual := attacker.get_node_or_null("MeleeRange")
+	if attack_shape == null or range_visual == null:
+		return
+	var attack_radius := attack_shape.radius
+	var half_arc := deg_to_rad(float(range_visual.get("arc_degrees")) * 0.5)
+	for target in player_container.get_children():
+		if target == attacker or bool(target.get("is_game_over")):
+			continue
+		var to_target: Vector2 = target.global_position - attacker.global_position
+		if to_target.length() <= attack_radius and absf(aim_direction.angle_to(to_target)) <= half_arc:
+			damage_player(target.name.to_int(), 1)
 
 
 func damage_player(peer_id: int, damage: int) -> void:

@@ -18,6 +18,8 @@ var _last_facing_left := false
 var _fire_cooldown := 0.0
 var spawn_position := Vector2.ZERO
 var _is_local_player := false
+var movement_locked := false
+var _stun_landing_requested := false
 
 
 func _enter_tree() -> void:
@@ -52,12 +54,25 @@ func _physics_process(delta: float) -> void:
 	_fire_cooldown = maxf(_fire_cooldown - delta, 0.0)
 	if not _is_local_player or is_game_over:
 		return
+	if movement_locked:
+		velocity.y += gravity * delta
+		move_and_slide()
+		if is_on_floor() and not _stun_landing_requested:
+			_stun_landing_requested = true
+			if multiplayer.is_server():
+				set_movement_locked.rpc(false)
+			else:
+				NetworkManager.request_stun_landed.rpc_id(1)
+		if not multiplayer.get_peers().is_empty():
+			sync_position.rpc(position)
+		return
 
 	var horizontal_direction := Input.get_axis("left", "right")
 	velocity.x = horizontal_direction * move_speed
 
 	if is_on_floor():
 		jump_hold_time = 0.0
+		_on_ground_jump()
 		if Input.is_action_just_pressed("jump"):
 			velocity.y = jump_velocity
 			jump_hold_time = 0.0
@@ -71,6 +86,10 @@ func _physics_process(delta: float) -> void:
 			velocity.y += gravity * delta
 			if Input.is_action_just_released("jump") and velocity.y < 0.0 and jump_hold_time < max_jump_hold_time:
 				velocity.y *= 0.5
+			if Input.is_action_just_pressed("jump"):
+				_try_extra_jump()
+
+	_apply_special_movement(delta, horizontal_direction)
 
 	var desired_animation: StringName = &"idle" if is_zero_approx(horizontal_direction) else &"run"
 	var facing_left := horizontal_direction < 0.0 if not is_zero_approx(horizontal_direction) else _last_facing_left
@@ -83,7 +102,51 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.get_peers().is_empty():
 		sync_position.rpc(position)
 	if Input.is_action_just_pressed("fire"):
-		request_fire()
+		_handle_primary_attack()
+
+
+func _handle_primary_attack() -> void:
+	request_fire()
+
+
+func _on_ground_jump() -> void:
+	pass
+
+
+func _try_extra_jump() -> bool:
+	return false
+
+
+func _apply_special_movement(_delta: float, _horizontal_direction: float) -> void:
+	pass
+
+
+func receive_hit_knockback(impulse: Vector2, lock_until_landing: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	apply_hit_knockback.rpc(impulse, lock_until_landing)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func apply_hit_knockback(impulse: Vector2, lock_until_landing: bool) -> void:
+	if multiplayer.get_remote_sender_id() not in [0, 1]:
+		return
+	velocity = impulse
+	movement_locked = lock_until_landing
+	_stun_landing_requested = false
+
+
+@rpc("any_peer", "call_local", "reliable")
+func set_movement_locked(should_lock: bool) -> void:
+	if multiplayer.get_remote_sender_id() not in [0, 1]:
+		return
+	movement_locked = should_lock
+	_stun_landing_requested = false
+
+
+func release_movement_lock() -> void:
+	if multiplayer.is_server():
+		set_movement_locked.rpc(false)
 
 
 func request_fire() -> void:

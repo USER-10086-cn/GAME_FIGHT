@@ -4,6 +4,10 @@ signal status_changed(message: String)
 signal peer_ready(peer_id: int)
 signal peer_left(peer_id: int)
 signal fire_requested(peer_id: int, aim_direction: Vector2)
+signal melee_requested(peer_id: int, aim_direction: Vector2)
+signal dart_volley_requested(peer_id: int, aim_direction: Vector2)
+signal down_skill_requested(peer_id: int)
+signal stun_landed_requested(peer_id: int)
 
 const DEFAULT_PORT := 7000
 const MAX_CLIENTS := 1
@@ -111,6 +115,44 @@ func request_fire(aim_direction: Vector2) -> void:
 	var peer_id := multiplayer.get_remote_sender_id()
 	if multiplayer.get_peers().has(peer_id):
 		fire_requested.emit(peer_id, aim_direction.normalized())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_melee(aim_direction: Vector2) -> void:
+	if not is_host or aim_direction.is_zero_approx():
+		return
+
+	var peer_id := multiplayer.get_remote_sender_id()
+	if multiplayer.get_peers().has(peer_id):
+		melee_requested.emit(peer_id, aim_direction.normalized())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_dart_volley(aim_direction: Vector2) -> void:
+	if not is_host or aim_direction.is_zero_approx():
+		return
+
+	var peer_id := multiplayer.get_remote_sender_id()
+	if multiplayer.get_peers().has(peer_id):
+		dart_volley_requested.emit(peer_id, aim_direction.normalized())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_down_skill() -> void:
+	if not is_host:
+		return
+	var peer_id := multiplayer.get_remote_sender_id()
+	if multiplayer.get_peers().has(peer_id):
+		down_skill_requested.emit(peer_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_stun_landed() -> void:
+	if not is_host:
+		return
+	var peer_id := multiplayer.get_remote_sender_id()
+	if multiplayer.get_peers().has(peer_id):
+		stun_landed_requested.emit(peer_id)
 
 
 func _reset_session() -> void:
